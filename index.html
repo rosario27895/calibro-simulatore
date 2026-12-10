@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scheda Lab · Il calibro a corsoio</title>
+<meta name="description" content="Simulazione interattiva del calibro a corsoio con nonio decimale, ventesimale e cinquantesimale: lettura, cifre significative e incertezza della misura.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📏</text></svg>">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#eef3f9;--card:#fff;--ink:#1d2a3a;--mut:#5b6b80;--acc:#2b86c5;--acc2:#e8f3fb;--ok:#1e9e5a;--ko:#d6453d;--line:#d5dfeb}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1722;--card:#18232f;--ink:#e6edf5;--mut:#95a6ba;--acc:#4aa8e8;--acc2:#1c3347;--ok:#3cc47c;--ko:#f06b62;--line:#2b3b4d}}
+:root[data-theme="dark"]{--bg:#0f1722;--card:#18232f;--ink:#e6edf5;--mut:#95a6ba;--acc:#4aa8e8;--acc2:#1c3347;--ok:#3cc47c;--ko:#f06b62;--line:#2b3b4d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.5}
+header{background:linear-gradient(120deg,#1b6fa8,#4aa8e8);color:#fff;padding:26px 20px 22px;text-align:center}
+header h1{margin:0;font-size:clamp(1.5rem,4vw,2.2rem)}header p{margin:4px 0 0;opacity:.9}
+.badge{display:inline-block;background:rgba(255,255,255,.2);border-radius:20px;padding:2px 14px;font-weight:700;letter-spacing:2px;margin-bottom:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:14px 12px 4px;max-width:1000px;margin:auto}
+nav button{border:2px solid var(--acc);background:var(--card);color:var(--acc);border-radius:24px;padding:8px 16px;font-weight:600;cursor:pointer;font-size:.95rem}
+nav button.on{background:var(--acc);color:#fff}
+main{max-width:1000px;margin:auto;padding:10px 14px 40px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+h2{margin:0 0 8px;color:var(--acc);font-size:1.25rem}
+.formula{background:var(--acc2);border-left:4px solid var(--acc);padding:8px 12px;border-radius:8px;font-family:Georgia,serif;font-size:1.05rem;margin:8px 0}
+canvas{width:100%;max-width:100%;border-radius:12px;background:var(--acc2);display:block}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:10px 0}
+.ctl label{font-size:.9rem;color:var(--mut);display:block}.ctl input[type=range]{width:min(100%,420px);accent-color:var(--acc)}
+.btn{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 18px;font-weight:700;cursor:pointer;font-size:.95rem}
+.btn.sec{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.info{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0}.info span{background:var(--acc2);border-radius:8px;padding:4px 10px;font-size:.92rem}
+.fld{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.fld label{font-size:.88rem;color:var(--mut);display:block}
+input[type=text]{width:100%;padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:1rem}
+.q{border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.q p{margin:0 0 8px;font-weight:600}.q label{display:block;margin:3px 0;cursor:pointer}.q input[type=text]{width:110px}
+.fb{margin-top:6px;font-size:.92rem}.fb.ok{color:var(--ok)}.fb.ko{color:var(--ko)}
+.score{float:right;background:var(--acc);color:#fff;border-radius:16px;padding:2px 12px;font-size:.9rem}
+ul{margin:4px 0;padding-left:20px}small{color:var(--mut)}.hide{display:none}
+</style></head><body>
+<header><div class="badge">SCHEDA LAB</div><h1>Il calibro a corsoio: leggi e scrivi la misura</h1>
+<p>Nonio decimale, ventesimale e cinquantesimale: lettura, cifre significative e incertezza</p></header>
+<nav id="nav"></nav>
+<main>
+<section class="card"><h2 id="thh"></h2><div id="thb"></div></section>
+<section class="card"><h2>Simulatore</h2>
+<div class="ctl"><button class="btn" id="mE">Esplora</button><button class="btn sec" id="mX">Esercizio</button>
+<label><input type="checkbox" id="aid" checked> mostra aiuti sul disegno</label></div>
+<canvas id="cv" width="900" height="270"></canvas>
+<div id="pe">
+<div class="ctl"><button class="btn sec" id="b1">− 1 mm</button><button class="btn sec" id="b2">− ris.</button>
+<input type="range" id="sl" min="0" value="0"><button class="btn sec" id="b3">+ ris.</button><button class="btn sec" id="b4">+ 1 mm</button></div>
+<div class="info" id="inf"></div></div>
+<div id="px" class="hide">
+<p><b>Leggi la misura del pezzo</b> (ingrandimento della scala e del nonio): compila i campi e premi Verifica.</p>
+<div class="fld">
+<div><label>1 · Parte intera (mm)</label><input type="text" id="fi" inputmode="numeric"></div>
+<div><label>2 · Trattino del nonio allineato (n)</label><input type="text" id="fn" inputmode="numeric"></div>
+<div><label>3 · Misura x (mm)</label><input type="text" id="fm" inputmode="decimal"></div>
+<div><label>4 · Incertezza Δx (mm)</label><input type="text" id="fe" inputmode="decimal"></div></div>
+<div class="ctl"><button class="btn" id="ck">Verifica</button><button class="btn sec" id="sol">Mostra soluzione</button><button class="btn sec" id="nw">Nuovo pezzo</button><span class="score" id="sx">0 / 0</span></div>
+<div class="fb" id="fbx"></div></div>
+</section>
+<section class="card"><h2>Verifica le conoscenze <span class="score" id="sc"></span></h2><div id="qs"></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const TY=[{n:10,res:0.1,len:9,dec:1,name:"Decimale (1/10 mm)"},{n:20,res:0.05,len:19,dec:2,name:"Ventesimale (1/20 mm)"},{n:50,res:0.02,len:49,dec:2,name:"Cinquantesimale (1/50 mm)"}];
+const fmt=(v,d)=>v.toFixed(d).replace(".",",");
+const num=s=>parseFloat(String(s).trim().replace(",","."));
+const st={t:0,i:0,mode:"E",sol:false,seen:false,ok:0,tot:0,done:{}};
+const pu=()=>Math.round(1/TY[st.t].res), mx=()=>100*pu();
+function build(){
+ $("nav").innerHTML="";TY.forEach((t,k)=>{const b=document.createElement("button");b.textContent=t.name;b.className=k===st.t?"on":"";b.onclick=()=>{const L=parts().L;st.t=k;st.i=Math.min(mx(),Math.round(L/TY[k].res));newPiece();build()};$("nav").appendChild(b)});
+ const T=TY[st.t],step=1-T.res,ex=T.dec===1?"38,7":"9,20";
+ $("thh").textContent="Nonio "+T.name.toLowerCase();
+ $("thb").innerHTML=`<p>Il nonio ha <b>${T.n} divisioni</b> e misura <b>${T.len} mm</b>: ogni divisione è lunga ${T.len}/${T.n} = <b>${fmt(step,T.dec)} mm</b>, cioè un po’ meno del millimetro della scala fissa.</p>
+<div class="formula">Risoluzione = 1 mm − ${fmt(step,T.dec)} mm = <b>${fmt(T.res,T.dec)} mm</b> = 1/${T.n} mm</div>
+<ul><li><b>1.</b> La parte intera è il trattino della scala fissa a sinistra dello zero del nonio.</li>
+<li><b>2.</b> Cerca il trattino del nonio perfettamente allineato con uno della scala fissa e contalo: è <b>n</b> (zero escluso).</li>
+<li><b>3.</b> x = parte intera + n · ${fmt(T.res,T.dec)} mm.</li>
+<li><b>4.</b> L’incertezza è pari alla risoluzione: Δx = ${fmt(T.res,T.dec)} mm. La misura si scrive con ${T.dec} cifra/e decimale/i, come l’incertezza: es. <b>(${ex} ± ${fmt(T.res,T.dec)}) mm</b>.</li></ul>`;
+ $("sl").max=mx();$("sl").step=1;$("sl").value=st.i;draw();info();
+}
+function parts(){const p=pu();return{I:Math.floor(st.i/p),n:st.i%p,L:st.i*TY[st.t].res}}
+function info(){const T=TY[st.t],{I,n,L}=parts();
+ $("inf").innerHTML=`<span>Parte intera: <b>${I} mm</b></span><span>Trattino allineato: <b>n = ${n}</b> → ${n} × ${fmt(T.res,T.dec)} = <b>${fmt(n*T.res,T.dec)} mm</b></span><span>Misura: <b>(${fmt(L,T.dec)} ± ${fmt(T.res,T.dec)}) mm</b></span>`}
+function mode(m){st.mode=m;$("pe").classList.toggle("hide",m!=="E");$("px").classList.toggle("hide",m!=="X");
+ $("mE").className=m==="E"?"btn":"btn sec";$("mX").className=m==="X"?"btn":"btn sec";if(m==="X")newPiece();else draw()}
+function newPiece(){st.sol=false;st.seen=false;["fi","fn","fm","fe"].forEach(i=>$(i).value="");$("fbx").textContent="";
+ if(st.mode==="X")st.i=5*pu()+Math.floor(Math.random()*95*pu());$("sl").value=st.i;draw();info()}
+function draw(){
+ const c=$("cv"),x=c.getContext("2d"),css=getComputedStyle(document.documentElement),V=n=>css.getPropertyValue(n).trim();
+ const ink=V("--ink"),ko=V("--ko"),ok=V("--ok");x.clearRect(0,0,900,270);
+ const T=TY[st.t],{I,n,L}=parts(),show=$("aid").checked&&(st.mode==="E"||st.sol),step=1-T.res;
+ // panoramica
+ const s=6,ox=30,jx=ox+10+L*s;x.fillStyle="#9fb4c8";x.fillRect(ox,8,820,16);x.fillRect(ox,8,10,52);
+ x.fillStyle="#e0a31a";x.fillRect(ox+10,34,L*s,26);x.fillStyle="#9fb4c8";x.fillRect(jx,8,10,52);
+ x.fillStyle=ink;x.font="12px sans-serif";x.fillText("pezzo da misurare",ox+16,76);
+ // zoom
+ const k=14,x0=Math.floor(L)-3,X=m=>20+(m-x0)*k;
+ x.fillStyle="#dfe7ef";x.fillRect(10,100,880,60);x.fillStyle="#b7d6ee";x.fillRect(X(L)-12,160,T.len*k+24+k,60);
+ x.strokeStyle="#1d2a3a";x.fillStyle="#1d2a3a";x.lineWidth=1;x.textAlign="center";
+ for(let m=Math.ceil(x0);m<x0+63;m++){if(m<0)continue;const h=m%10==0?30:m%5==0?22:14;x.beginPath();x.moveTo(X(m),160);x.lineTo(X(m),160-h);x.stroke();
+  if(m%10==0){x.font="bold 13px sans-serif";x.fillText(m,X(m),124)}}
+ const per=T.n===10?1:T.n/10;
+ for(let i=0;i<=T.n;i++){const px=X(L)+i*step*k,h=i%per==0?22:14;x.beginPath();x.moveTo(px,160);x.lineTo(px,160+h);x.stroke();
+  if(i%per==0){x.font="12px sans-serif";x.fillText(i/per,px,204)}}
+ x.fillStyle=ko;x.beginPath();x.moveTo(X(L),238);x.lineTo(X(L)-6,250);x.lineTo(X(L)+6,250);x.fill();
+ x.font="12px sans-serif";x.fillText("zero del nonio",X(L),264);
+ if(show){const ax=X(L)+n*step*k;x.strokeStyle=ko;x.lineWidth=2.5;x.beginPath();x.moveTo(ax,134);x.lineTo(ax,190);x.stroke();
+  x.fillStyle=ko;x.font="bold 13px sans-serif";x.fillText("n = "+n,ax,230+0);
+  x.strokeStyle=ok;x.beginPath();x.moveTo(X(I),100);x.lineTo(X(I),112);x.stroke();x.fillStyle=ok;x.fillText(I+" mm",X(I),96)}
+ x.textAlign="left"}
+function stepIdx(d){st.i=Math.max(0,Math.min(mx(),st.i+d));$("sl").value=st.i;draw();info()}
+$("b1").onclick=()=>stepIdx(-pu());$("b2").onclick=()=>stepIdx(-1);$("b3").onclick=()=>stepIdx(1);$("b4").onclick=()=>stepIdx(pu());
+$("sl").oninput=e=>{st.i=+e.target.value;draw();info()};$("aid").onchange=draw;
+$("mE").onclick=()=>mode("E");$("mX").onclick=()=>mode("X");$("nw").onclick=newPiece;
+$("sol").onclick=()=>{st.sol=true;const T=TY[st.t],{I,n,L}=parts();draw();
+ $("fbx").className="fb";$("fbx").innerHTML=`Soluzione: parte intera ${I} mm; trattino allineato n = ${n}, quindi ${n} × ${fmt(T.res,T.dec)} = ${fmt(n*T.res,T.dec)} mm. Misura: <b>(${fmt(L,T.dec)} ± ${fmt(T.res,T.dec)}) mm</b>.`};
+$("ck").onclick=()=>{const T=TY[st.t],{I,n,L}=parts(),gi=num($("fi").value),gn=num($("fn").value),sm=$("fm").value.trim().replace(",","."),gm=parseFloat(sm),ge=num($("fe").value);
+ if(isNaN(gi)&&isNaN(gn)&&isNaN(gm)&&isNaN(ge))return;
+ const dec=(sm.split(".")[1]||"").length,r=[];
+ const a=gi===I,b=gn===n,c=Math.abs(gm-L)<1e-6,d=dec===T.dec,e=Math.abs(ge-T.res)<1e-9;
+ r.push(a?"✔ Parte intera corretta.":"✘ Parte intera: guarda il trattino della scala fissa a sinistra dello zero del nonio.");
+ r.push(b?"✔ Trattino del nonio corretto.":"✘ Trattino del nonio: cerca quello perfettamente allineato e contalo (zero escluso, non le etichette).");
+ r.push(c?(d?"✔ Misura corretta, con le cifre significative giuste.":`✘ Valore giusto ma scritto con ${dec} decimali: con questo strumento servono ${T.dec} cifra/e decimale/i (le cifre dichiarano l’incertezza).`):"✘ Misura: x = parte intera + n · "+fmt(T.res,T.dec)+" mm.");
+ r.push(e?"✔ Incertezza corretta: Δx = risoluzione.":"✘ Incertezza: per il calibro è pari alla risoluzione dello strumento, cioè "+fmt(T.res,T.dec)+" mm.");
+ const all=a&&b&&c&&d&&e;if(!st.seen){st.seen=true;st.tot++;if(all)st.ok++;$("sx").textContent=st.ok+" / "+st.tot}
+ $("fbx").className="fb "+(all?"ok":"ko");$("fbx").innerHTML=r.join("<br>")+(all?`<br><b>Risultato: (${fmt(L,T.dec)} ± ${fmt(T.res,T.dec)}) mm</b>`:"")};
+const QS=[
+{t:"Un nonio ventesimale è lungo 19 mm e ha 20 divisioni. Qual è la risoluzione (mm)?",a:0.05,tol:0.0005,e:"1 − 19/20 = 0,05 mm."},
+{t:"Le scritture 32 mm, 32,0 mm e 32,00 mm…",o:["sono del tutto equivalenti","dichiarano incertezze diverse: 1 mm, 0,1 mm, 0,01 mm","dichiarano la stessa incertezza","differiscono solo per la marca dello strumento"],a:1,e:"Matematicamente sono uguali, metrologicamente no: le cifre significative qualificano la misura."},
+{t:"Calibro decimale: lo zero del nonio sta tra 38 e 39 mm e il trattino 7 è allineato. Quanto vale la misura (mm)?",a:38.7,tol:0.001,e:"38 + 7 · 0,1 = 38,7 mm."},
+{t:"Quale scrittura è corretta per un calibro decimale?",o:["(38,70 ± 0,1) mm","(38,7 ± 0,1) mm","(38,7 ± 0,01) mm","38,7 mm"],a:1,e:"Misura e incertezza devono avere lo stesso numero di decimali, e l’incertezza va sempre indicata."},
+{t:"Calibro cinquantesimale: zero del nonio tra 26 e 27 mm, allineato il 27° trattino. Misura (mm)?",a:26.54,tol:0.001,e:"26 + 27 · 0,02 = 26,54 mm."}];
+function questions(){const box=$("qs");QS.forEach((q,i)=>{const d=document.createElement("div");d.className="q";
+ d.innerHTML=`<p>${i+1}. ${q.t}</p>`+(q.o?q.o.map((o,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${o}</label>`).join(""):`<input type="text" inputmode="decimal" placeholder="risposta">`)+`<div><button class="btn sec" style="margin-top:8px;padding:5px 14px">Verifica</button></div><div class="fb"></div>`;
+ d.querySelector("button").onclick=()=>{let ok;if(q.o){const r=d.querySelector("input:checked");if(!r)return;ok=+r.value===q.a}else{const g=num(d.querySelector("input").value);if(isNaN(g))return;ok=Math.abs(g-q.a)<=q.tol}
+  const f=d.querySelector(".fb");f.className="fb "+(ok?"ok":"ko");f.textContent=(ok?"✔ Corretto! ":"✘ Non ancora. ")+q.e;st.done[i]=ok;sc()};box.appendChild(d)});sc()}
+function sc(){$("sc").textContent=Object.values(st.done).filter(Boolean).length+" / "+QS.length}
+questions();build();
+</script></body></html>
